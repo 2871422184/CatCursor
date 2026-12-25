@@ -1,88 +1,113 @@
 <p align="center"><img src="Assets/AppIcon.png" width="136" alt="黑猫伸爪推着一团金色毛线"></p>
-<h1 align="center">猫猫光标</h1>
-<p align="center">一只追着鼠标跑的小猫，住在 Windows 系统托盘或 macOS 菜单栏。</p>
-<p align="center"><a href="https://github.com/SpaceX-Vision/CatCursor/releases/latest">下载最新版</a> · <a href="#从源码构建">从源码构建</a> · <a href="LICENSE">MIT 许可</a></p>
+<h1 align="center">猫猫光标（Rust + GPUIkit 原生版）</h1>
+<p align="center">一只住在 Windows 系统托盘里的桌面宠物，追着鼠标跑、拍爪、滚毛线球，纯 Rust 原生高刷渲染。</p>
+<p align="center"><a href="#特性亮点">特性亮点</a> · <a href="#和宠物互动">和宠物互动</a> · <a href="#从源码构建">从源码构建</a> · <a href="LICENSE">MIT 许可</a></p>
 
-移动鼠标，小猫会追着红点走，离得远了就跑起来。停一会儿，它会坐下、趴下，最后睡着。**红点中心就是点击位置**，不用等小猫追上来。
+移动鼠标，小动物会追着红点走，离得远了就跑起来；停一会儿，它会坐下、趴下，最后打盹睡着。**红点中心（或系统原指针）就是实际点击位置**，全透明窗口支持完整的底层鼠标穿透，无需等宠物追上来。
 
-## 下载和安装
+> 本项目基于开源项目 [SpaceX-Vision/CatCursor](https://github.com/SpaceX-Vision/CatCursor) 使用 **Rust + GPUIkit + tiny-skia + 原生 Win32 API** 完整重写为 Windows 单文件原生应用，无需 WebView2 与 .NET 运行时，并解锁了全部 7 只隐藏宠物与原生设置中心。
 
-| 系统 | 下载 | 运行要求 |
-| --- | --- | --- |
-| Windows | [CatCursor-Windows-x64.zip](https://github.com/SpaceX-Vision/CatCursor/releases/latest/download/CatCursor-Windows-x64.zip) | Windows 10 2004 或更新版本、Windows 11，x64，需 WebView2 运行时 |
-| macOS | [CatCursor-macOS-arm64.zip](https://github.com/SpaceX-Vision/CatCursor/releases/latest/download/CatCursor-macOS-arm64.zip) | Apple 芯片，macOS 14 或更新版本 |
+## 特性亮点
 
-### Windows
+- **零依赖单文件分发**：编译产物为单个 `CatCursor.exe`，告别 WebView2 和 .NET 运行时，双击即用。
+- **最高 144 Hz 满帧高刷**：基于 GPUIkit GPU 合成与局部裁剪增量上传，配合 `tiny-skia` 矢量抗锯齿渲染，丝滑跟手、CPU 占用低。
+- **7 只可爱宠物随心切换**：黑猫、橘猫、小棕狗、巴哥犬、腊肠犬、小仓鼠、小灰兔，各自拥有专属造型、动作姿态与气泡叫声（`MEOW` / `WOOF` / `ARF` / `SQUEAK` / `THUMP`）。
+- **暖萌极简设置中心**：内置居中实时互动舞台与 9 组动作演示按钮，支持一键切换宠物、尺寸、跟随距离与系统开关。
+- **贴心桌面体验**：
+  - **三档跟随距离**（紧贴 / 适中 / 较远），拍爪或抓毛线球时自动微微凑近，日常办公不遮挡视野。
+  - **保留系统原指针模式**：可选择不替换为红色激光点，让小动物直接追随系统原箭头。
+  - **全屏应用 / 游戏自动暂停**：检测到独占全屏、无边框全屏游戏或演示模式时自动静默暂停并恢复系统指针，退出全屏后自动恢复。
+  - **系统托盘分级菜单**：支持在系统托盘快速切换宠物、尺寸、距离，双击托盘图标即可暂停或恢复。
 
-1. 解压压缩包，双击 `CatCursor.exe`。应用自带 .NET。若提示缺少 WebView2，请安装 [Microsoft Edge WebView2 Evergreen 运行时](https://developer.microsoft.com/microsoft-edge/webview2/)。
-2. 右键单击任务栏通知区域的猫咪图标，选择黑猫、橘猫或小、中、大三档尺寸。找不到图标时，展开隐藏的托盘图标。
-3. 双击托盘图标即可暂停或继续。要关闭程序，右键选择「退出」。
-
-应用未进行代码签名。若 Windows 显示安全提示，请确认下载来源，并用 PowerShell 在下载目录运行 `Get-FileHash .\CatCursor-Windows-x64.zip`，与发布页的 SHA-256 核对。
-
-**恢复系统指针**　程序会临时替换当前会话中的常用系统指针，拖动时隐藏红点。暂停或退出会重新加载当前指针方案。任务管理器里的第二个 CatCursor 进程负责在主程序意外退出时恢复指针。如果两个进程同时被终止，按 Win + R，输入 `main.cpl`，在「指针」选项卡重新应用原方案。也可以在程序所在目录打开 PowerShell，运行以下命令。
-
-```powershell
-.\CatCursor.exe --restore
-```
-
-### macOS
-
-1. 在 [Releases](https://github.com/SpaceX-Vision/CatCursor/releases/latest) 下载 `CatCursor-macOS-arm64.zip`。预编译版适用于运行 macOS 14 或更新版本的 Apple 芯片 Mac。
-2. 解压后把「猫猫光标.app」拖到「应用程序」，双击打开。
-3. 点击菜单栏的猫咪图标，选择黑猫或橘猫，以及小、中、大三种尺寸。应用不显示 Dock 图标。
-
-发布包使用临时签名，未经 Apple 公证。若 macOS 阻止打开，请先核对发布页的 SHA-256，或从源码构建。可在终端运行 `shasum -a 256`，在命令后加空格并拖入压缩包，再按回车。
-
-## 和小猫互动
+## 和宠物互动
 
 | 操作 | 效果 |
 | --- | --- |
-| 单击左键、右键或中键 | 小猫用对应的爪子拍一下 |
-| 按住左键拖动 | 红点暂时隐藏，小猫推起毛线球。松手后红点立即恢复，毛线球滚动淡出 |
-| 滚动或快速来回移动鼠标 | 看看小猫会做什么动作 |
-| 悬停在托盘或菜单栏图标上 | 查看近期动画帧率和最长帧间隔 |
+| 移动鼠标 | 小动物跟随行走或奔跑，静止一段时间后依次坐下、趴下、进入睡眠 |
+| 单击左键 / 右键 / 中键 | 对应伸出左爪、右爪或双爪拍击 |
+| 按住左键拖动 | 触发毛线球互动，宠物抱着毛线球移动；松手后毛线球惯性滚出并淡出 |
+| 滚动鼠标滚轮 | 宠物顺着滚动方向原地翻滚 |
+| 按下音量+ / 音量-（或静音） | 触发大声 / 轻声叫唤并弹出对应动物的气泡文字 |
+| 轻晃鼠标 | 宠物开心转圈撒娇（呼噜） |
+| 快速猛晃鼠标 | 宠物转晕倒地，随后晃晃脑袋爬起来 |
+| 双击系统托盘图标 | 快速暂停 / 恢复桌面宠物 |
 
-需要精确选字或调整窗口时，在菜单中暂停并恢复系统指针。选择「恢复猫猫光标」即可继续。退出应用也会恢复系统指针。
+## 系统要求与使用说明
 
-## 工作方式与隐私
+- **运行环境**：Windows 10（2004 及以上）或 Windows 11（x64）。
+- **启动方式**：直接运行 `CatCursor.exe` 即可驻留在任务栏右下角系统托盘；左键点击托盘图标（或右键菜单选择「打开设置中心…」）可打开设置窗口。
+- **配置存储**：所有用户偏好保存在 `%LOCALAPPDATA%\CatCursor\config.toml`，完全离线运行，不收集也不上传任何鼠标轨迹或数据。
 
-Windows 版使用 WPF 和 WebView2，在本地处理鼠标位置、按键和滚轮事件，与 Mac 版共用 `Resources/` 中的动画。透明窗口允许鼠标事件穿透。程序不保存或上传鼠标轨迹，不写入系统指针方案。设置和 WebView2 用户数据存放在 `%LOCALAPPDATA%\CatCursor`。自绘指针、独占全屏应用或安全桌面可能仍显示原指针。
+### 恢复系统指针
 
-以下说明适用于 macOS 版。
+关闭桌面宠物、触发全屏自动暂停或退出程序时，系统指针会自动恢复。此外程序启动时会伴随一个轻量守护进程（`--guard`），在主进程意外终止时自动还原系统指针。
 
-Swift 和 AppKit 负责菜单、指针位置和透明窗口，WebKit 在本地绘制猫咪与毛线球。窗口允许鼠标事件穿透，文件拖动、文字选择仍由下方应用处理。应用离线运行，不记录鼠标轨迹到磁盘，不上传数据，不修改系统文件。
+若因极端情况两个进程同时被强制结束导致红点残留，可通过以下任一方式一键恢复：
 
-指针更新目标最高 120 Hz，实际动画帧率随屏幕和系统负载变化。后台隐藏指针与高刷动画使用非公开系统接口，系统升级后可能回退到系统箭头或较低帧率。部分全屏应用可能短暂显示原指针。
+1. 在程序目录打开终端执行：
+   ```powershell
+   .\CatCursor.exe --restore
+   ```
+2. 或按 `Win + R` 输入 `main.cpl`，在「指针」选项卡中重新应用当前指针方案。
 
 ## 从源码构建
 
-### Windows 构建
+### 环境准备
 
-安装 .NET 8 SDK 和 WebView2 运行时，在项目根目录用 PowerShell 运行以下命令。构建脚本会生成 `dist/CatCursor-Windows-x64.zip` 并显示 SHA-256。
+- Windows x64 + MSVC 工具链（Visual Studio Build Tools / C++ 桌面开发组件）
+- Rust 工具链：仓库已通过 [rust-toolchain.toml](rust-toolchain.toml) 锁定为 `1.101.0`（Rustup 会自动切换）
+
+### 编译与打包
+
+直接编译 Release 可执行文件：
 
 ```powershell
-.\Windows\build.ps1
+cargo build --release --bin CatCursor
 ```
 
-退出正在运行的猫猫光标，再运行自测。自测模拟按键、滚动与拖动，检查透明层和鼠标穿透设置，不替换系统指针。退出码 0 表示通过，日志位于 `%LOCALAPPDATA%\CatCursor\test.log`。
+或运行打包脚本，自动构建并生成 `dist/CatCursor-Windows-x64.zip` 及其 SHA-256 校验值：
 
 ```powershell
-(Start-Process .\dist\windows\CatCursor.exe -ArgumentList '--self-test' -Wait -PassThru).ExitCode
+.\build.ps1
 ```
 
-### macOS 构建
+### 测试与自检
 
-安装 Xcode 或包含 Swift 的命令行工具，在项目根目录运行以下命令。
+运行核心动画、物理与渲染单元测试：
 
-```sh
-zsh build.sh
-open "dist/猫猫光标.app"
+```powershell
+cargo test --test core_and_render
 ```
 
-构建脚本使用本机架构，在 `dist/` 中生成应用和压缩包，无需开发者证书。先退出正在运行的猫猫光标，再分别运行以下命令测试指针恢复和模拟拖拽帧率。测试结束后应用会自动退出。
+退出正在运行的实例后，可运行内置自检与高刷压测（不会修改系统指针，结束后自动退出）：
 
-```sh
-"dist/猫猫光标.app/Contents/MacOS/CatCursor" --self-test
-"dist/猫猫光标.app/Contents/MacOS/CatCursor" --benchmark-drag
+```powershell
+# 透明穿透与热区自检（日志输出到 %LOCALAPPDATA%\CatCursor\test.log）
+(Start-Process .\target\release\CatCursor.exe -ArgumentList '--self-test' -Wait -PassThru).ExitCode
+
+# 模拟拖拽帧率基准测试
+.\target\release\CatCursor.exe --benchmark-drag
 ```
+
+## 项目结构
+
+```text
+.
+├── Assets/                  # 应用与托盘图标（AppIcon.png / AppIcon.ico）
+├── src/
+│   ├── core/                # 纯 Rust 动画内核（骨架、姿态、16 段动作、7 种动物、毛线球物理、状态机）
+│   ├── render/              # tiny-skia 矢量 2D 渲染器与 7 种宠物绘制（含局部裁剪上传）
+│   ├── platform/            # Win32 底层适配（全局鼠标/音量键钩子、透明穿透、指针切换与守护、全屏检测、托盘）
+│   ├── ui/                  # GPUIkit 透明覆盖层与极简设置中心窗口
+│   ├── config.rs            # TOML 配置持久化
+│   └── main.rs              # 程序入口与 CLI 模式（--restore / --guard / --self-test / --benchmark-drag）
+├── tests/                   # 核心与渲染集成测试
+├── build.rs                 # Windows 图标资源嵌入
+├── build.ps1                # Release 构建与 zip 打包脚本
+└── rust-toolchain.toml      # Rust 工具链版本锁定
+```
+
+## 致谢与许可
+
+- 原创意、角色设计与动作原型来自 [SpaceX-Vision/CatCursor](https://github.com/SpaceX-Vision/CatCursor)。
+- 本项目遵循 [MIT License](LICENSE) 开源许可。

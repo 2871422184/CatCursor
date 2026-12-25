@@ -1,13 +1,23 @@
-.DS_Store
-dist/
-*.app/
+# Build artifacts
+/target/
+/dist/
 *.zip
-*.dSYM/
+*.pdb
+
+# Local docs & scratch
+/.docs/
+
+# Secrets & certificates
 .env*
 *.pem
 *.p12
 *.key
-*.mobileprovision
-*.provisionprofile
-Windows/bin/
-Windows/obj/
+*.pfx
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+Cargo.lock.bak
