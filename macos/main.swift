@@ -93,6 +93,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(.separator())
         add("保留原指针", #selector(toggleKeepSystemCursor), "", 0, config.keepSystemCursor)
         add("全屏自动暂停", #selector(toggleAutoPauseFullscreen), "", 0, config.autoPauseFullscreen)
+        add("开机自动启动", #selector(toggleLaunchAtLogin), "", 0, LoginItem.isRegistered)
         menu.addItem(.separator())
         add("打开设置中心…", #selector(openSettings), ",")
         add("退出猫猫光标", #selector(quit), "q")
@@ -116,6 +117,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func toggleAutoPauseFullscreen() { config.autoPauseFullscreen.toggle() }
 
+    @objc private func toggleLaunchAtLogin() {
+        do {
+            try LoginItem.setEnabled(!LoginItem.isRegistered)
+        } catch {
+            NSLog("CatCursor: login item failed: %@", error.localizedDescription)
+            let alert = NSAlert()
+            alert.messageText = "无法设置开机自动启动"
+            alert.informativeText = error.localizedDescription
+                + "\n可在「系统设置 → 通用 → 登录项」中手动添加猫猫光标。"
+            alert.addButton(withTitle: "打开系统设置")
+            alert.addButton(withTitle: "取消")
+            if alert.runModal() == .alertFirstButtonReturn { LoginItem.openSystemSettings() }
+        }
+        settingsModel?.sync()
+    }
+
     @objc private func openSettings() { showSettings() }
 
     @objc private func quit() { NSApp.terminate(nil) }
@@ -125,7 +142,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let model = SettingsModel(overlay: overlay)
             settingsModel = model
             let hosting = NSHostingView(rootView: SettingsView(model: model))
-            let win = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 640, height: 724),
+            let win = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 640, height: 786),
                                styleMask: [.titled, .closable, .miniaturizable],
                                backing: .buffered, defer: false)
             win.title = "猫猫光标"
@@ -134,7 +151,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             win.backgroundColor = NSColor(srgbRed: 0.984, green: 0.969, blue: 0.941, alpha: 1)
             win.isMovableByWindowBackground = true
             win.contentView = hosting
-            win.setContentSize(NSSize(width: 640, height: 724))
+            win.setContentSize(NSSize(width: 640, height: 786))
             win.center()
             settingsWindow = win
         }

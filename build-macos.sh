@@ -23,7 +23,7 @@ swiftc -O -swift-version 5 -target "$arch-apple-macosx14.0" \
     macos/OverlayController.swift macos/SettingsView.swift \
     target/release/libcat_cursor.a \
     -framework AppKit -framework SwiftUI -framework QuartzCore \
-    -framework CoreGraphics -framework Foundation \
+    -framework CoreGraphics -framework Foundation -framework ServiceManagement \
     -o "$app/Contents/MacOS/CatCursor"
 strip -x "$app/Contents/MacOS/CatCursor" || true
 xattr -cr "$app"

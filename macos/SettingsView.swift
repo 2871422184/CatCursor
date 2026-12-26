@@ -159,6 +159,8 @@ final class SettingsModel: ObservableObject {
         didSet { if autoPauseFullscreen != config.autoPauseFullscreen { config.autoPauseFullscreen = autoPauseFullscreen } }
     }
     @Published var enabled = true
+    @Published var launchAtLogin = false
+    @Published var loginNote: String?
     @Published var statusText = "运行中"
     @Published var perfText = ""
     @Published var lastDemo: DemoAction?
@@ -171,6 +173,7 @@ final class SettingsModel: ObservableObject {
         distance = config.distance
         keepSystemCursor = config.keepSystemCursor
         autoPauseFullscreen = config.autoPauseFullscreen
+        launchAtLogin = LoginItem.isRegistered
         sync()
     }
 
@@ -182,6 +185,21 @@ final class SettingsModel: ObservableObject {
         if statusText != text { statusText = text }
         let perf = o.fps > 0 ? String(format: "%.0f FPS", o.fps) : ""
         if perfText != perf { perfText = perf }
+        let registered = LoginItem.isRegistered
+        if launchAtLogin != registered { launchAtLogin = registered }
+        loginNote = LoginItem.needsApproval ? "已登记，请在 系统设置 → 通用 → 登录项 中允许" : nil
+    }
+
+    func setLaunchAtLogin(_ on: Bool) {
+        do {
+            try LoginItem.setEnabled(on)
+        } catch {
+            loginNote = "设置失败：\(error.localizedDescription)"
+            launchAtLogin = LoginItem.isRegistered
+            return
+        }
+        launchAtLogin = LoginItem.isRegistered
+        loginNote = LoginItem.needsApproval ? "已登记，请在 系统设置 → 通用 → 登录项 中允许" : nil
     }
 
     func setEnabled(_ on: Bool) {
@@ -225,7 +243,7 @@ struct SettingsView: View {
             toggles
         }
         .padding(22)
-        .frame(width: 640, height: 724)
+        .frame(width: 640, height: 786)
         .background(cream)
         .preferredColorScheme(.light)
     }
@@ -334,6 +352,8 @@ struct SettingsView: View {
                       Binding(get: { model.enabled }, set: { model.setEnabled($0) }))
             toggleRow("保留原指针", "不显示红色激光点，小宠物直接追随系统箭头", $model.keepSystemCursor)
             toggleRow("全屏自动暂停", "全屏游戏、视频或演示时自动静默让位", $model.autoPauseFullscreen)
+            toggleRow("开机自动启动", model.loginNote ?? "登录 Mac 后自动启动猫猫光标",
+                      Binding(get: { model.launchAtLogin }, set: { model.setLaunchAtLogin($0) }))
         }
     }
 

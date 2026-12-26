@@ -1,6 +1,7 @@
 import Foundation
 import CoreGraphics
 import QuartzCore
+import ServiceManagement
 
 // MARK: - Clock
 
@@ -106,6 +107,39 @@ final class ConfigStore {
         get { d.object(forKey: "autoPauseFullscreen") as? Bool ?? true }
         set { d.set(newValue, forKey: "autoPauseFullscreen") }
     }
+}
+
+// MARK: - Launch at login (SMAppService)
+
+enum LoginItem {
+    /// Registered with the system as a login item (may still need user approval).
+    static var isRegistered: Bool {
+        let s = SMAppService.mainApp.status
+        return s == .enabled || s == .requiresApproval
+    }
+
+    /// Registered but waiting for the user to allow it in System Settings → Login Items.
+    static var needsApproval: Bool { SMAppService.mainApp.status == .requiresApproval }
+
+    static var statusText: String {
+        switch SMAppService.mainApp.status {
+        case .enabled: "已开启"
+        case .requiresApproval: "待系统允许"
+        case .notFound: "不可用"
+        case .notRegistered: "已关闭"
+        @unknown default: "未知"
+        }
+    }
+
+    static func setEnabled(_ on: Bool) throws {
+        if on {
+            if !isRegistered { try SMAppService.mainApp.register() }
+        } else {
+            if SMAppService.mainApp.status != .notRegistered { try SMAppService.mainApp.unregister() }
+        }
+    }
+
+    static func openSystemSettings() { SMAppService.openSystemSettingsLoginItems() }
 }
 
 // MARK: - Engine wrapper
